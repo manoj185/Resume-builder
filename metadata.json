@@ -1,0 +1,6 @@
+{
+  "name": "Resume Builder",
+  "description": "Enhancv-inspired resume builder with customizable templates, real-time editing, LinkedIn URL profile parsing, AI bullet polish, ATS scoring, and free PDF export.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

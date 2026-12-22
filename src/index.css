@@ -1,0 +1,245 @@
+@import "tailwindcss";
+
+@layer base {
+  body {
+    font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+  }
+}
+
+/* Enhancv Print Stylesheet - Standard Resume Document Formatting */
+@media print {
+  @page {
+    size: auto; /* Adapts cleanly to user selected target (A4 or US Letter) */
+    margin: 12mm 14mm; /* Standard professional resume document margins */
+  }
+
+  /* Force exact color reproduction for backgrounds, borders, pills, badges */
+  *,
+  *::before,
+  *::after {
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+  
+  html, body {
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    color: #111827 !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+    height: auto !important;
+    min-height: 0 !important;
+    overflow: visible !important;
+  }
+
+  /* Hide all non-printable chrome: navbar, sidebar, modals, tooltips, buttons */
+  .no-print,
+  nav,
+  aside,
+  header.no-print,
+  .editor-panel,
+  .print-hide,
+  .fixed,
+  [role="dialog"],
+  [role="tooltip"],
+  button,
+  input,
+  select,
+  textarea {
+    display: none !important;
+    visibility: hidden !important;
+  }
+
+  .print-only {
+    display: block !important;
+    visibility: visible !important;
+  }
+
+  /* Ensure root, body, workspace, and main wrappers don't clip or scroll */
+  #root,
+  .min-h-screen,
+  .flex-1,
+  .overflow-hidden,
+  .overflow-y-auto,
+  .overflow-x-auto {
+    display: block !important;
+    overflow: visible !important;
+    height: auto !important;
+    min-height: 0 !important;
+    max-height: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    margin: 0 !important;
+  }
+
+  /* The preview container must take full printable page area without gray canvas background */
+  main,
+  .resume-page-container {
+    display: block !important;
+    visibility: visible !important;
+    position: static !important;
+    overflow: visible !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    background: #ffffff !important;
+    background-color: #ffffff !important;
+    box-shadow: none !important;
+    border: none !important;
+    width: 100% !important;
+    max-width: 100% !important;
+    min-height: 0 !important;
+  }
+
+  .resume-page-container > div {
+    display: block !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    width: 100% !important;
+  }
+
+  /* Standard Resume Document Paper Canvas */
+  .resume-paper,
+  #resume-canvas-element {
+    display: block !important;
+    position: relative !important;
+    box-shadow: none !important;
+    border: none !important;
+    border-radius: 0 !important;
+    width: 100% !important;
+    min-width: 0 !important;
+    max-width: 100% !important;
+    min-height: auto !important;
+    margin: 0 !important;
+    padding: 0 !important; /* Margins are cleanly provided by @page */
+    transform: none !important; /* Reset interactive screen zoom to natural 100% */
+    transform-origin: top left !important;
+    background: transparent !important;
+    background-color: #ffffff !important;
+  }
+
+  /* Document Watermark and Custom Background Print Styling */
+  .resume-watermark-layer {
+    display: block !important;
+    visibility: visible !important;
+    position: absolute !important;
+    top: 0 !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    width: 100% !important;
+    height: 100% !important;
+    pointer-events: none !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+    color-adjust: exact !important;
+  }
+
+  .resume-watermark-layer.flex {
+    display: flex !important;
+  }
+
+  /* Ensure candidate header is visible and horizontally aligned */
+  .resume-paper header,
+  #resume-canvas-element header {
+    display: block !important;
+    visibility: visible !important;
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+  }
+
+  .resume-paper header .flex-col,
+  #resume-canvas-element header .flex-col {
+    flex-direction: row !important;
+    align-items: center !important;
+    justify-content: space-between !important;
+  }
+
+  /* Maintain 2-column layout in print regardless of screen breakpoint */
+  .resume-paper .grid {
+    display: grid !important;
+    grid-template-columns: repeat(12, minmax(0, 1fr)) !important;
+    gap: 1.5rem !important;
+  }
+
+  .resume-paper .md\:col-span-7 {
+    grid-column: span 7 / span 7 !important;
+  }
+  .resume-paper .lg\:col-span-8 {
+    grid-column: span 8 / span 8 !important;
+  }
+  .resume-paper .md\:col-span-5 {
+    grid-column: span 5 / span 5 !important;
+  }
+  .resume-paper .lg\:col-span-4 {
+    grid-column: span 4 / span 4 !important;
+  }
+
+  /* Prevent negative margin bleed in creative template accent banner */
+  .resume-paper .h-2.w-full {
+    margin-left: 0 !important;
+    margin-right: 0 !important;
+    margin-top: 0 !important;
+    border-radius: 0 !important;
+  }
+
+  /* Document Pagination & Page-Break Rules */
+  .resume-section {
+    break-inside: auto;
+    page-break-inside: auto;
+  }
+
+  /* Prevent headings from being orphaned at the bottom of a page */
+  h1, h2, h3, h4, h5, h6 {
+    break-after: avoid !important;
+    page-break-after: avoid !important;
+  }
+
+  /* Prevent individual entries from splitting across pages */
+  .page-break-inside-avoid,
+  .resume-paper .space-y-4 > div,
+  .resume-paper .space-y-3 > div,
+  .resume-paper .space-y-3\.5 > div,
+  .resume-paper .space-y-2 > div,
+  li {
+    break-inside: avoid !important;
+    page-break-inside: avoid !important;
+  }
+
+  /* Clean link presentation (no browser URL footnotes printed) */
+  a {
+    text-decoration: none !important;
+    color: inherit !important;
+  }
+  a[href]::after {
+    content: "" !important;
+  }
+
+  /* Subtle PDF Export & Print Branding Watermark */
+  .resume-branding-watermark {
+    page-break-inside: avoid !important;
+    break-inside: avoid !important;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  body.print-with-branding-watermark .resume-branding-watermark {
+    display: flex !important;
+  }
+}
+
+/* Custom subtle scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 9999px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}

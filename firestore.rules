@@ -1,0 +1,83 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    
+    // Default Deny All Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Helper functions
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    // User Profile Document Rules
+    match /users/{userId} {
+      allow get: if isOwner(userId) && isValidId(userId);
+      allow list: if false; // Deny blanket user enumeration
+
+      allow create: if isOwner(userId) && isValidId(userId)
+        && incoming().userId == request.auth.uid
+        && incoming().keys().hasAll(['userId', 'email'])
+        && incoming().keys().hasOnly(['userId', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && incoming().email is string && incoming().email.size() <= 256
+        && (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 128))
+        && (!('photoURL' in incoming()) || (incoming().photoURL is string && incoming().photoURL.size() <= 2048))
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+
+      allow update: if isOwner(userId) && isValidId(userId)
+        && incoming().userId == existing().userId
+        && incoming().keys().hasOnly(['userId', 'email', 'displayName', 'photoURL', 'createdAt', 'updatedAt'])
+        && (!('displayName' in incoming()) || (incoming().displayName is string && incoming().displayName.size() <= 128))
+        && (!('photoURL' in incoming()) || (incoming().photoURL is string && incoming().photoURL.size() <= 2048))
+        && incoming().updatedAt == request.time;
+
+      allow delete: if isOwner(userId) && isValidId(userId);
+
+      // User Resumes Subcollection Rules (Master Gate: belongs strictly to parent userId)
+      match /resumes/{resumeId} {
+        allow get: if isOwner(userId) && isValidId(resumeId);
+        allow list: if isOwner(userId);
+
+        allow create: if isOwner(userId) && isValidId(resumeId)
+          && incoming().userId == request.auth.uid
+          && incoming().id == resumeId
+          && incoming().keys().hasAll(['id', 'userId', 'title', 'resumeData'])
+          && incoming().keys().hasOnly(['id', 'userId', 'title', 'documentMode', 'resumeData', 'coverLetterData', 'createdAt', 'updatedAt'])
+          && incoming().title is string && incoming().title.size() <= 128
+          && incoming().resumeData is map
+          && (!('documentMode' in incoming()) || (incoming().documentMode is string && incoming().documentMode.size() <= 32))
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+
+        allow update: if isOwner(userId) && isValidId(resumeId)
+          && incoming().userId == existing().userId
+          && incoming().id == existing().id
+          && incoming().keys().hasOnly(['id', 'userId', 'title', 'documentMode', 'resumeData', 'coverLetterData', 'createdAt', 'updatedAt'])
+          && incoming().title is string && incoming().title.size() <= 128
+          && incoming().resumeData is map
+          && incoming().updatedAt == request.time;
+
+        allow delete: if isOwner(userId) && isValidId(resumeId);
+      }
+    }
+  }
+}

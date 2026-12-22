@@ -1,0 +1,98 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "User profile information created on authentication",
+      "type": "object",
+      "properties": {
+        "userId": {
+          "type": "string",
+          "description": "Firebase Auth UID of the user",
+          "maxLength": 128
+        },
+        "email": {
+          "type": "string",
+          "description": "User email address",
+          "maxLength": 256
+        },
+        "displayName": {
+          "type": "string",
+          "description": "User full name or display handle",
+          "maxLength": 128
+        },
+        "photoURL": {
+          "type": "string",
+          "description": "Avatar photo URL",
+          "maxLength": 2048
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the user account was first recorded"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when the profile was last updated"
+        }
+      },
+      "required": ["userId", "email"]
+    },
+    "ResumeDocument": {
+      "title": "ResumeDocument",
+      "description": "Full resume content and styling metadata persisted in Firestore",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique document identifier for the resume",
+          "maxLength": 128
+        },
+        "userId": {
+          "type": "string",
+          "description": "UID of the owner who created this resume",
+          "maxLength": 128
+        },
+        "title": {
+          "type": "string",
+          "description": "User assigned title for this resume version",
+          "maxLength": 128
+        },
+        "documentMode": {
+          "type": "string",
+          "description": "Mode of the document, e.g. resume or coverLetter",
+          "maxLength": 32
+        },
+        "resumeData": {
+          "type": "object",
+          "description": "Structured resume payload (personal, experiences, education, skills, design)"
+        },
+        "coverLetterData": {
+          "type": "object",
+          "description": "Optional matching cover letter content"
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when resume was first created"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Timestamp when resume was last updated"
+        }
+      },
+      "required": ["id", "userId", "title", "resumeData"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": "UserProfile",
+      "description": "Root user profile document"
+    },
+    "/users/{userId}/resumes/{resumeId}": {
+      "schema": "ResumeDocument",
+      "description": "Subcollection of resumes owned and managed by the authenticated user"
+    }
+  }
+}
